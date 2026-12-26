@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>365-day savings challenge</title>
+<meta name="claude:search" content="A savings tracker for a 365-day challenge where the amount rises each day, drawn as a superhero comic page. A caped coin flies over a night city whose windows light up as days are saved. The scene is animated, with drifting clouds, searchlights and coins that drop into the city on each save. Mark days as saved, type any amount by hand, and totals, remaining balance and completion update at once, with a year grid and a month ledger. Also known as a money saving challenge or 1 to 365 challenge.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* One comic palette in both themes */
+:root{color-scheme:light;--bg:#ffc928;--ink:#15112b;--mute:#4b4663;--line:#15112b;--cell:#e6e0f2;--acc:#0b57ff;--sky:#2a1a78;--hot:#ff4f2e;--pop:#19c6d1;--paper:#fffdf6}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:76px}
+body{margin:0;background:radial-gradient(#f3a600 22%,transparent 24%) 0 0/14px 14px var(--bg);color:var(--ink);font:500 16px/1.5 "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding:20px max(14px,3vw) 88px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+h1,h2,p{margin:0}h1,h2,.d{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.03em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:32px}
+.m{color:var(--mute)}
+.pan{background:var(--paper);border:4px solid var(--ink);box-shadow:7px 7px 0 var(--ink);padding:clamp(14px,2.4vw,26px)}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border:3px solid var(--ink);background:#fff;cursor:pointer;font-weight:700}
+button:hover{background:#fff0b8}button:disabled,input:disabled{opacity:.55;cursor:default}
+button.p{background:var(--hot);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}button.p:hover{background:#ff7256}
+button.p:active{translate:3px 3px;box-shadow:1px 1px 0 var(--ink)}
+button.t{border:0;padding:0;background:none;text-decoration:underline;text-underline-offset:4px}
+input{font-size:16px;min-height:44px;width:100%;padding:0 12px;border:2px solid var(--ink);background:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.sb{justify-content:space-between}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+</style></head><body>
+<style>
+#live{position:fixed;inset:0 0 auto;z-index:5;background:var(--ink);color:#fff;display:flex;justify-content:center;gap:clamp(14px,5vw,56px);padding:8px 14px;border-bottom:4px solid var(--hot);font-size:14px;line-height:1.2}
+#live b{display:block;font:400 22px/1.1 Bangers,Impact,sans-serif;letter-spacing:.03em;color:var(--bg)}
+</style>
+<div id="live" hidden><span>Saved<b id="lS"></b></span><span>Remaining<b id="lR"></b></span><span>Completion<b id="lC"></b></span></div>
+<main>
+<header class="row sb"><h1>365-day savings challenge</h1><div class="row"><button id="anim">Pause animation</button><button id="openPlan" disabled>Plan settings</button></div></header>
+<p id="note" role="status" class="pan" style="padding:10px 16px;box-shadow:none">Loading your savings…</p>
+<style>
+#hero{padding:0;background:var(--sky);color:#fff;overflow:hidden;position:relative}
+#hero::before{content:"";position:absolute;inset:0;background:radial-gradient(#4a35b5 28%,transparent 31%) 0 0/13px 13px;-webkit-mask:linear-gradient(115deg,#000,transparent 62%);mask:linear-gradient(115deg,#000,transparent 62%)}
+.top{z-index:2;position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center;padding:clamp(16px,3vw,32px) clamp(16px,3vw,32px) 0}
+#tot{font-size:clamp(68px,12vw,132px);line-height:1;color:var(--bg);text-shadow:4px 4px 0 var(--ink);overflow-wrap:anywhere}
+#of{font-size:20px;font-weight:600;margin-top:6px}
+.say{background:var(--paper);color:var(--ink);border:4px solid var(--ink);padding:16px 18px}
+#nextT{font-size:28px}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cape{transform-origin:78px 45px;animation:cape .55s ease-in-out infinite alternate}@keyframes cape{from{transform:skewY(-5deg) scaleX(.94)}to{transform:skewY(6deg) scaleX(1.06)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:eye 4.2s infinite}@keyframes eye{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.spd{stroke-dasharray:14 12;animation:spd .5s linear infinite}@keyframes spd{to{stroke-dashoffset:26}}
+#hr.go{animation:loop .9s ease-in-out}@keyframes loop{45%{transform:translateY(-26px) rotate(-190deg) scale(1.12)}100%{transform:rotate(-360deg)}}
+.b i.s{animation:lit .6s backwards}@keyframes lit{0%{background:#40376f}45%{background:#fff;box-shadow:0 0 12px 4px #fff0b8}}
+#city{z-index:1;position:relative;margin-top:10px;padding-top:clamp(104px,14vw,140px)}
+#hr{--w:clamp(104px,15vw,158px);position:absolute;z-index:2;top:0;left:calc((100% - var(--w))*var(--p,0));width:var(--w);transition:left .8s cubic-bezier(.3,1.3,.5,1)}
+#hr svg{display:block;width:100%;overflow:visible;animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(7px)}}
+#pow{position:absolute;z-index:3;top:4px;left:min(calc((100% - clamp(104px,15vw,158px))*var(--p,0) + clamp(104px,15vw,158px) - 4px),calc(100% - 190px));padding:26px 30px;background:var(--hot);color:var(--ink);font-size:28px;clip-path:polygon(50% 0,61% 20%,80% 6%,79% 28%,100% 30%,86% 48%,100% 68%,78% 70%,80% 94%,60% 80%,48% 100%,38% 80%,18% 94%,22% 70%,0 66%,14% 48%,0 28%,22% 28%,20% 5%,39% 20%);animation:pow 1.5s forwards}@keyframes pow{0%{scale:.2;opacity:0}15%{scale:1.15;opacity:1}30%,80%{scale:1;opacity:1}100%{opacity:0}}
+#sky{display:flex;align-items:flex-end;gap:clamp(2px,.6vw,7px);padding:0 clamp(4px,1vw,12px);height:clamp(130px,17vw,190px)}
+.b{flex:1;position:relative;background:var(--ink);padding:clamp(3px,.7vw,8px) clamp(3px,.8vw,9px) 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:clamp(2px,.45vw,5px);height:var(--h)}
+.b::before{content:"";position:absolute;bottom:100%;background:var(--ink)}
+.b:nth-child(3n+1)::before{left:44%;width:4px;height:16px}.b:nth-child(3n+2)::before{left:18%;width:64%;height:8px}.b:nth-child(3n)::before{left:12%;width:30%;height:12px}
+.b i{background:#40376f}.b i.s{background:var(--bg)}.b i.h{background:linear-gradient(to top,var(--bg) 50%,#40376f 50%)}
+#st{position:relative;display:flex;gap:clamp(2px,.6vw,7px);background:var(--ink);padding:5px clamp(4px,1vw,12px);font-size:13px;font-weight:600}#st span{flex:1;text-align:center;letter-spacing:-.03em}
+.k{position:relative;color:var(--ink);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:0;background:var(--ink);gap:4px}
+.k div{padding:12px 16px;background:var(--paper)}.k div:first-child{background:var(--pop)}.k dt{font-size:15px;font-weight:600}.k dd{margin:0;font-size:32px}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr);gap:16px}.k{grid-template-columns:repeat(2,minmax(0,1fr))}.k dd{font-size:28px}}
+</style>
+<section class="pan" id="hero"><canvas id="fx" aria-hidden="true"></canvas><div class="top"><div><p id="tot" class="d">₹0</p><p id="of">saved of ₹66,795</p></div>
+<div class="say"><p id="nextT" class="d"></p><p class="m" id="nextS"></p><div class="row" style="margin-top:12px"><button class="p" id="markNext" disabled>Mark saved</button><button id="openDep" disabled>Enter amount</button></div></div></div>
+<div id="city" role="group" aria-label="A caped coin flying over a city. Each building is a month and each lit window is a saved day.">
+<div id="hr"><svg viewBox="0 0 170 120" stroke="#15112b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path class="spd" d="M-34 44H-6M-46 66H-14M-30 88H2" stroke="#fff" stroke-width="3" opacity=".75"/>
+<g class="cape"><path d="M78 24C50 18 26 34 2 26c8 12 4 18-4 26 12 2 14 12 8 22 12-2 18 6 16 16 22-2 40-2 60 2z" fill="#19c6d1"/><path d="M74 60C50 58 30 64 12 74c8 2 12 8 10 16 22-2 40-2 60 2z" fill="#0d8f9b" stroke="none"/></g>
+<path d="M62 86L36 100M74 96L54 113" stroke-width="15"/><path d="M62 86L36 100M74 96L54 113" stroke="#ff4f2e" stroke-width="8"/>
+<path d="M122 62L152 48" stroke-width="17"/><path d="M122 62L150 49" stroke="#ff4f2e" stroke-width="10"/><circle cx="154" cy="46" r="11" fill="#fffdf6"/>
+<ellipse cx="88" cy="63" rx="41" ry="43" fill="#c47a00"/><circle cx="94" cy="60" r="41" fill="#ffc928"/><path d="M62 82A38 38 0 0 0 130 78 44 44 0 0 1 62 82z" fill="#f09a00" stroke="none"/><circle cx="94" cy="60" r="33" fill="none" stroke="#c47a00" stroke-width="3"/>
+<path d="M58 40Q96 28 131 42Q132 58 118 60Q106 60 99 52Q92 62 78 60Q62 58 58 40z" fill="#2a1a78"/><path class="eye" d="M70 45q12-2 17 6-11 5-17-6zM106 50q6-7 17-4-6 10-17 4z" fill="#fff" stroke-width="2"/>
+<path d="M87 69H109M87 77H109M90 69q14 0 11 8-3 6-13 5l13 11" fill="none" stroke-width="4"/>
+</svg></div><b id="pow" class="d" hidden></b><div id="sky"></div><div id="st"></div></div>
+<dl class="k"><div><dt>Completion</dt><dd id="kC" class="d">0%</dd></div><div><dt>Remaining</dt><dd id="kR" class="d"></dd></div><div><dt>Days saved</dt><dd id="kD" class="d"></dd></div><div><dt id="kPl">Against plan</dt><dd id="kP" class="d"></dd></div></dl></section>
+<div class="row pan" id="due" hidden style="background:var(--pop)"><span id="dueT" style="font-weight:600;flex:1 1 260px"></span><button id="markDue">Mark all as saved</button></div>
+
+<style>
+#grid{margin-top:16px;display:grid;gap:4px}
+#grid div{display:grid;grid-template-columns:38px repeat(31,minmax(0,1fr));gap:4px;align-items:center;font-size:14px;font-weight:600}
+#grid button{min-height:0;height:clamp(16px,2.3vw,24px);padding:0;border:0;background:var(--cell)}
+#grid button:hover{outline:2px solid var(--ink)}
+#grid .s{background:var(--hot);box-shadow:inset 0 0 0 2px var(--ink)}#grid .h{background:linear-gradient(to top,var(--hot) 50%,var(--cell) 50%)}#grid .now{box-shadow:0 0 0 3px var(--acc);animation:now 1.6s ease-in-out infinite}@keyframes now{50%{box-shadow:0 0 0 6px #0b57ff66}}
+@media(max-width:640px){#grid,#grid div{gap:2px}#grid div{grid-template-columns:34px repeat(31,minmax(0,1fr))}#grid .s{box-shadow:none}#grid .now{box-shadow:0 0 0 2px var(--acc)}}
+</style>
+<section id="yr" class="pan"><div class="row sb"><h2>Your year</h2><p>Filled days are saved. Blue outline is today.</p></div><div id="grid"></div></section>
+
+<style>
+#tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 8px;padding:4px}
+#tabs button{flex:none;padding:0 13px}#tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+table{width:100%;border-collapse:collapse}th{font-size:15px;font-weight:700;text-align:left;vertical-align:bottom;border-bottom:4px solid var(--ink)!important}
+th,td{padding:8px 12px 8px 0;border-bottom:1px solid #b9b3cc}th:last-child,td:last-child{padding-right:0;text-align:right}
+td:first-child,td:nth-child(2){font-weight:700}
+td small{display:block;color:var(--mute);font-size:13px;font-weight:500}td input{max-width:130px}td .st{min-width:104px;padding:0 10px;font-size:15px}
+.st.on{background:var(--hot)}
+tr.now td{background:#dbe6ff}td .cu{display:none}tfoot td{font-weight:700;border:0;padding-top:14px}
+@media(max-width:640px){.c4{display:none}td .cu{display:block}th,td{padding-right:8px}td .st{min-width:78px;padding:0 4px;font-size:14px}td input{padding:0 8px}}
+</style>
+<section id="led" class="pan"><div class="row sb"><h2>Daily ledger</h2><button class="t" id="csv" hidden>Download CSV</button></div>
+<div id="tabs"></div>
+<table><thead><tr><th>Day</th><th>To save</th><th>Saved (₹)</th><th class="c4">Cumulative target</th><th>Status</th></tr></thead><tbody id="tb"></tbody><tfoot><tr><td>Total</td><td id="fT"></td><td id="fS"></td><td class="c4"></td><td></td></tr></tfoot></table></section>
+
+<style>
+dialog{width:min(430px,calc(100vw - 32px));border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:var(--paper);color:var(--ink);padding:24px}
+dialog::backdrop{background:#2a1a78cc}dialog form{display:grid;gap:16px}label{display:grid;gap:6px;font-weight:700}
+#toast{position:fixed;z-index:6;left:50%;bottom:16px;translate:-50%;display:flex;gap:16px;align-items:center;background:var(--ink);color:#fff;border:3px solid var(--bg);padding:4px 18px;width:max-content;max-width:calc(100vw - 32px);min-height:48px}
+#toast button{border:0;padding:0;background:none;color:var(--bg);text-decoration:underline}
+</style>
+<dialog id="dep" aria-labelledby="depH"><form id="depF"><h2 id="depH">Enter amount</h2>
+<label for="dDay">Day (1 to 365)<input id="dDay" type="number" min="1" max="365" step="1" inputmode="numeric" required></label>
+<label for="dAmt">Total saved for this day (₹)<input id="dAmt" type="number" min="0" max="10000000" step="0.01" inputmode="decimal" required></label>
+<p class="m" id="dInfo" aria-live="polite"></p>
+<div class="row"><button class="p">Save amount</button><button type="button" id="depX">Cancel</button></div></form></dialog>
+<dialog id="plan" aria-labelledby="planH"><form id="planF"><h2 id="planH">Plan settings</h2>
+<label for="pStart">Start date<input id="pStart" type="date" required></label>
+<label for="pFirst">Day 1 amount (₹)<input id="pFirst" type="number" min="1" max="100000" step="1" required></label>
+<label for="pStep">Increase each day (₹)<input id="pStep" type="number" min="0" max="10000" step="1" required></label>
+<p class="m" id="pInfo" aria-live="polite"></p>
+<div class="row"><button class="p">Save plan</button><button type="button" id="planX">Cancel</button></div>
+<div style="border-top:1px solid var(--line);padding-top:12px"><button type="button" class="t" id="rst">Clear all saved amounts</button></div></form></dialog>
+<div id="toast" hidden role="status"><span></span><button type="button">Undo</button></div>
+</main>
+<script>
+/* Standalone copy: keeps your savings in this browser (localStorage) and enables the CSV download. */
+if(!window.claude){
+  const KEY='savings-challenge-365',all=()=>JSON.parse(localStorage.getItem(KEY)||'{}');
+  const snap=k=>{const v=all()[k];return{id:k.split('/')[1],exists:!!v,data:()=>v}};
+  const db={
+    doc:k=>({set:async v=>{const a=all();a[k]=v;localStorage.setItem(KEY,JSON.stringify(a))},onSnapshot:f=>f(snap(k))}),
+    collection:c=>({onSnapshot:f=>f({docs:Object.keys(all()).filter(k=>k.startsWith(c+'/')).map(snap)})})};
+  const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};
+  let ok=true;try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t')}catch(e){ok=false}
+  window.claude={use:async n=>n==='db'?(ok?db:null):n==='downloads'?downloads:null};
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),N=365,D=[...Array(N)].map((_,i)=>i+1),r2=n=>Math.round(n*100)/100;
+const inr=n=>(n<0?'−':'')+'₹'+Math.abs(r2(n)).toLocaleString('en-IN',{maximumFractionDigits:2});
+const PLAN={start:'2027-01-01',first:1,step:1};
+let plan={...PLAN},rec={},ready=false,month=null,db=null,dl=null,undo=null,tT,pT;
+const amt=(d,p=plan)=>p.first+(d-1)*p.step,cum=(d,p=plan)=>d*p.first+p.step*d*(d-1)/2;
+const date=(d,p=plan)=>{const[y,m,x]=p.start.split('-').map(Number);return new Date(y,m-1,x+d-1)};
+const now=()=>{const t=new Date();return Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-date(1))/864e5)+1};
+const fmt=(x,o={day:'numeric',month:'short'})=>x.toLocaleDateString('en-IN',o);
+const got=d=>rec[d]?.a||0,done=d=>!!rec[d]&&rec[d].a>=rec[d].due;
+const sum=()=>r2(D.reduce((s,d)=>s+got(d),0));
+const mk=d=>{const x=date(d);return x.getFullYear()*12+x.getMonth()};
+const nextDay=()=>{const t=Math.min(N,Math.max(1,now()));if(!done(t))return t;return D.find(d=>d>t&&!done(d))||D.find(d=>!done(d))||0};
+
+/* storage: 12 blocks of up to 31 days, so a tap writes one small document */
+const blk=d=>Math.floor((d-1)/31),busy={},dirty={};
+const say=t=>{$('note').textContent=t;$('note').hidden=!t};
+async function save(k){
+  if(!db)return;dirty[k]=1;if(busy[k])return;busy[k]=1;
+  try{while(dirty[k]){dirty[k]=0;
+    if(k==='plan')await db.doc('settings/plan').set({...plan});
+    else{const o={};for(const d of D)if(blk(d)==k&&rec[d])o[d]={...rec[d]};await db.doc('blocks/b'+k).set({days:o})}}
+    if(!Object.values(dirty).some(Boolean))say('');
+  }catch(e){dirty[k]=1;say('Your last change has not been saved. ');const b=document.createElement('button');b.textContent='Try again';b.onclick=()=>Object.keys(dirty).filter(x=>dirty[x]).forEach(save);$('note').append(b)}
+  busy[k]=0}
+function change(ch,msg){ /* ch: {day: record|null} */
+  const old={};for(const d in ch){old[d]=rec[d]||null;if(ch[d])rec[d]=ch[d];else delete rec[d]}
+  new Set(Object.keys(ch).map(d=>blk(+d))).forEach(save);draw();
+  if(msg){const add=r2(Object.keys(ch).reduce((x,d)=>x+got(d)-(old[d]?.a||0),0));if(add>0){cheer(Object.keys(ch).map(Number).filter(got));const p=$('pow');p.hidden=true;p.offsetWidth;p.textContent='+'+inr(add);p.hidden=false;clearTimeout(pT);pT=setTimeout(()=>p.hidden=true,1500)}
+    undo=old;$('toast').firstElementChild.textContent=msg;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,8000)}}
+const entry=(d,a)=>a>0?{a:r2(a),due:amt(d)}:null;
+const mark=d=>change({[d]:entry(d,Math.max(amt(d),got(d)))},`Day ${d} saved: ${inr(Math.max(amt(d),got(d)))}`);
+$('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;if(undo)change(undo)};
+
+/* live scene: sky, clouds, searchlights, far city, coins and goal fireworks on one canvas behind the text */
+const calm=matchMedia('(prefers-reduced-motion:reduce)');let on=true,vis=true,raf=0,last=0,T=0,W=0,H=0,cy=0,shown=0,cT=0,coins=[],sparks=[],nextFw=0;
+try{on=localStorage.getItem('savings-anim')!=='off'}catch(e){}
+const live=()=>on&&!calm.matches,rnd=(a,b)=>a+Math.random()*(b-a);
+const STAR=[...Array(70)].map(()=>[Math.random(),Math.random(),rnd(.8,2.2),rnd(0,6)]),CLOUD=[[.05,.2,1.1,9],[.4,.62,.8,15],[.72,.3,1.3,11],[.95,.7,.9,18]],FAR=[...Array(26)].map(()=>[rnd(.35,1),rnd(.6,1)]);
+function count(to){cancelAnimationFrame(cT);const a=shown;if(!live()||!vis||a===to){shown=to;$('tot').textContent=inr(to);return}
+  const t0=performance.now(),f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/800));shown=k<1?Math.round(a+(to-a)*(1-(1-k)**3)):to;$('tot').textContent=inr(shown);if(k<1)cT=requestAnimationFrame(f)};cT=requestAnimationFrame(f)}
+function cheer(days){if(!live()||!vis)return;const h=$('hr');h.classList.remove('go');h.offsetWidth;h.classList.add('go');
+  const c=$('city'),x=h.offsetLeft+h.offsetWidth*.55,y=c.offsetTop+h.offsetHeight*.5,n=Math.min(36,Math.max(10,days.length));
+  for(let i=0;i<n;i++){const w=$('sky').querySelector(`i[data-d="${days[Math.floor(i*days.length/n)]}"]`),b=w.parentNode;
+    coins.push({x,y,tx:b.offsetLeft+b.offsetWidth/2,ty:c.offsetTop+b.offsetTop+6,t:-i*.05,arc:rnd(30,90),d:rnd(.8,1.15)})}}
+function fit(){const h=$('hero'),c=$('fx'),k=Math.min(2,devicePixelRatio||1);W=h.clientWidth;H=h.clientHeight;c.width=W*k;c.height=H*k;c.getContext('2d').setTransform(k,0,0,k,0,0);cy=$('city').offsetTop;paint()}
+function paint(){const g=$('fx').getContext('2d'),base=cy+$('st').offsetTop,sk=$('sky').offsetHeight,u=Math.min(1,W/900)*.45+.55;g.clearRect(0,0,W,H);
+  for(const[x,y,z,p]of STAR){g.globalAlpha=.25+.35*(1+Math.sin(T*1.7+p))/2;g.fillStyle='#fff';g.fillRect(x*W,y*(base-sk*.5),z,z)}g.globalAlpha=1;
+  const mx=W*.86,my=cy+42*u,mr=44*u;g.fillStyle='#fff0b8';g.beginPath();g.arc(mx,my,mr,0,7);g.fill();g.fillStyle='#ecd68c';for(const[a,b,c]of[[-.35,-.2,.2],[.3,.25,.26],[.1,-.5,.12],[-.25,.45,.13]]){g.beginPath();g.arc(mx+a*mr,my+b*mr,c*mr,0,7);g.fill()}
+  for(const[f,ph,sp]of[[.2,0,.35],[.63,2,.27]]){const a=-Math.PI/2+Math.sin(T*sp+ph)*.55,L=base-20,x=W*f;g.fillStyle='rgba(255,240,184,.13)';g.beginPath();g.moveTo(x-3,base);g.lineTo(x+Math.cos(a-.09)*L,base+Math.sin(a-.09)*L);g.lineTo(x+Math.cos(a+.09)*L,base+Math.sin(a+.09)*L);g.lineTo(x+3,base);g.fill()}
+  g.fillStyle='#4b38b0';for(const[x,y,z,v]of CLOUD){const w=90*z*u,X=((x*W-T*v)%(W+w*2)+W+w*2)%(W+w*2)-w,Y=cy+y*sk*.55;g.beginPath();g.arc(X,Y,w*.24,0,7);g.arc(X+w*.3,Y-w*.12,w*.32,0,7);g.arc(X+w*.65,Y,w*.24,0,7);g.rect(X,Y,w*.65,w*.24);g.fill()}
+  g.fillStyle='#1f1260';const fw=Math.max(34,W/14),tw=fw*FAR.length;FAR.forEach(([h,w],i)=>{const X=((i*fw-T*7)%tw+tw)%tw-fw;g.fillRect(X,base-sk*1.02*h,fw*w,sk*1.1*h)});
+  for(const c of coins){if(c.t<0||c.t>c.d)continue;const k=c.t/c.d,x=c.x+(c.tx-c.x)*k,y=c.y+(c.ty-c.y)*k*k-Math.sin(k*Math.PI)*c.arc;g.fillStyle='#ffc928';g.strokeStyle='#15112b';g.lineWidth=2;g.beginPath();g.ellipse(x,y,Math.max(1.5,8*u*Math.abs(Math.cos(T*9+c.arc))),8*u,0,0,7);g.fill();g.stroke()}
+  for(const p of sparks){g.globalAlpha=Math.max(0,p.l);g.fillStyle=p.c;g.fillRect(p.x-2,p.y-2,4,4)}g.globalAlpha=1}
+function burst(x,y,n,cs){for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(30,130);sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,l:1,c:cs[i%cs.length]})}}
+function tick(t){raf=0;if(!live()||!vis)return;const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;T+=dt;
+  for(const c of coins){c.t+=dt;if(c.t>c.d)burst(c.tx,c.ty,5,['#ffc928','#fff'])}coins=coins.filter(c=>c.t<=c.d);
+  for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.l-=dt*1.1}sparks=sparks.filter(p=>p.l>0);
+  if(ready&&T>nextFw&&sum()>=cum(N)){nextFw=T+.7;burst(rnd(.1,.9)*W,cy+rnd(0,80),46,['#ffc928','#ff4f2e','#19c6d1','#fff'])}
+  paint();raf=requestAnimationFrame(tick)}
+function play(){const l=live();document.documentElement.classList.toggle('still',!l);$('anim').textContent=on?'Pause animation':'Play animation';$('anim').hidden=calm.matches;
+  if(!l){coins=[];sparks=[];if(W)paint()}else if(!raf&&vis){last=performance.now();raf=requestAnimationFrame(tick)}}
+$('anim').onclick=()=>{on=!on;try{localStorage.setItem('savings-anim',on?'on':'off')}catch(e){}play()};
+calm.addEventListener('change',play);const fo=new ResizeObserver(fit);
+
+function build(){
+  const ms=[...new Set(D.map(mk))];
+  $('grid').innerHTML=ms.map(m=>{const ds=D.filter(d=>mk(d)===m);
+    return `<div><span>${fmt(date(ds[0]),{month:'short'})}</span>${ds.map(d=>`<button tabindex="-1" data-d="${d}" style="grid-column:${date(d).getDate()+1}"></button>`).join('')}</div>`}).join('');
+  const H=[72,96,62,84,70,100,78,90,60,94,74,88];
+  $('sky').innerHTML=ms.map((m,i)=>`<div class="b" style="--h:${H[i%12]*.9}%">${D.filter(d=>mk(d)===m).map(d=>`<i data-d="${d}"></i>`).join('')}</div>`).join('');
+  $('st').innerHTML=ms.map(m=>`<span>${new Date(2000,m%12,1).toLocaleDateString('en-US',{month:'short'})}</span>`).join('');
+  if(!ms.includes(month))month=mk(nextDay()||N);
+  $('tabs').innerHTML=ms.map(m=>`<button data-m="${m}">${fmt(new Date(Math.floor(m/12),m%12,1),{month:'short'})}</button>`).join('');
+  ledger()}
+function ledger(){
+  $('tb').innerHTML=D.filter(d=>mk(d)===month).map(d=>`<tr data-d="${d}"><td>${d}<small>${fmt(date(d))}</small></td><td>${inr(amt(d))}<small class="cu">total ${inr(cum(d))}</small></td><td><input id="a${d}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" aria-label="Amount saved on day ${d}"></td><td class="c4">${inr(cum(d))}</td><td><button class="st"></button></td></tr>`).join('');
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',+b.dataset.m===month);
+  const on=$('tabs').querySelector('[aria-pressed=true]');if(on)$('tabs').scrollLeft=on.offsetLeft-$('tabs').offsetLeft-60;
+  draw()}
+function draw(){
+  const goal=cum(N),s=sum(),t=now(),n=nextDay(),past=Math.min(N,Math.max(0,t)),pct=goal?s/goal*100:0;
+  count(s);$('of').textContent='saved of '+inr(goal);
+  $('city').style.setProperty('--p',Math.min(1,pct/100));
+  $('kC').textContent=(pct>0&&pct<.1?'<0.1':String(Math.floor(pct*10)/10))+'%';
+  $('kR').textContent=inr(Math.max(0,goal-s));$('lS').textContent=inr(s);$('lR').textContent=$('kR').textContent;$('lC').textContent=$('kC').textContent;
+  let q=0;for(const w of $('sky').querySelectorAll('i')){const d=+w.dataset.d,c=done(d)?'s':got(d)?'h':'';if(c!==w.className){if(c==='s')w.style.animationDelay=Math.min(1600,q++*14)+'ms';w.className=c}}
+  $('kD').textContent=D.filter(done).length+' of '+N;
+  const gap=r2(s-cum(past));$('kPl').textContent=gap>0?'Ahead of plan':gap<0?'Behind plan':'Against plan';$('kP').textContent=gap?inr(Math.abs(gap)):'On track';
+  if(n){$('nextT').textContent=(n===t?'Today, day ':'Day ')+n+': '+inr(amt(n));
+    $('nextS').textContent=t<1?`Starts ${fmt(date(1),{day:'numeric',month:'long',year:'numeric'})}, in ${1-t} day${t===0?'':'s'}`:fmt(date(n),{weekday:'long',day:'numeric',month:'long'});
+    $('markNext').textContent=`Mark day ${n} saved`}
+  else{$('nextT').textContent='Challenge complete';$('nextS').textContent='All 365 days are saved.'}
+  $('markNext').hidden=!n;
+  const miss=D.filter(d=>d<=past&&!done(d));$('due').hidden=miss.length<2;
+  $('dueT').textContent=`${miss.length} days up to today are not fully saved (${inr(miss.reduce((x,d)=>x+Math.max(0,amt(d)-got(d)),0))}).`;
+  for(const b of $('grid').querySelectorAll('button')){const d=+b.dataset.d;b.className=(done(d)?'s':got(d)?'h':'')+(d===t?' now':'');b.title=`Day ${d}, ${fmt(date(d))}: ${inr(got(d))} of ${inr(amt(d))}`;b.disabled=!ready}
+  let ft=0,fs=0;
+  for(const r of $('tb').rows){const d=+r.dataset.d,i=$('a'+d),b=r.querySelector('.st');ft+=amt(d);fs+=got(d);
+    r.className=d===t?'now':'';if(document.activeElement!==i)i.value=got(d)||'';i.disabled=b.disabled=!ready;
+    b.textContent=done(d)?'Saved':got(d)?'Partial':'Not yet';b.classList.toggle('on',done(d));b.setAttribute('aria-label',`Day ${d}: ${b.textContent}. ${done(d)?'Clear':'Mark as saved'}`)}
+  $('fT').textContent=inr(ft);$('fS').textContent=inr(fs);
+  for(const i of['openPlan','markNext','openDep','markDue'])$(i).disabled=!ready}
+
+$('markNext').onclick=()=>{const n=nextDay();if(n){if(mk(n)!==month){month=mk(n);ledger()}mark(n)}};
+$('markDue').onclick=()=>{const c={},t=Math.min(N,now());for(const d of D)if(d<=t&&!done(d))c[d]=entry(d,amt(d));change(c,Object.keys(c).length+' days marked as saved')};
+$('tabs').onclick=e=>{const m=e.target.dataset.m;if(m){month=+m;ledger()}};
+$('grid').onclick=e=>{if(e.target.dataset.d)openDep(+e.target.dataset.d)};
+$('tb').onclick=e=>{if(!e.target.matches('.st'))return;const d=+e.target.closest('tr').dataset.d;done(d)?change({[d]:null},`Day ${d} cleared`):mark(d)};
+$('tb').onchange=e=>{const i=e.target,d=+i.closest('tr').dataset.d,v=+i.value;
+  if(!i.checkValidity()||!isFinite(v)){i.value=got(d)||'';return}
+  if(r2(v)!==got(d))change({[d]:entry(d,v)},v?`Day ${d} set to ${inr(v)}`:`Day ${d} cleared`)};
+$('tb').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur()};
+
+function openDep(d,a){$('dDay').value=d;$('dAmt').value=a??(got(d)||amt(d));info();$('dep').showModal();$('dAmt').select()}
+function info(){const d=+$('dDay').value;if(!(Number.isInteger(d)&&d>=1&&d<=N)){$('dInfo').textContent='Choose a day from 1 to 365.';return}
+  const s=sum()-got(d)+(+$('dAmt').value||0);$('dInfo').textContent=`${fmt(date(d),{day:'numeric',month:'long',year:'numeric'})}. Planned ${inr(amt(d))}. Your total becomes ${inr(s)}, with ${inr(Math.max(0,cum(N)-s))} to go.`}
+$('openDep').onclick=()=>openDep(nextDay()||N);
+$('dDay').oninput=()=>{const d=+$('dDay').value;if(d>=1&&d<=N&&Number.isInteger(d))$('dAmt').value=got(d)||amt(d);info()};
+$('dAmt').oninput=info;$('depX').onclick=()=>$('dep').close();
+$('depF').onsubmit=e=>{e.preventDefault();const d=+$('dDay').value,v=+$('dAmt').value;$('dep').close();if(mk(d)!==month){month=mk(d);ledger()}change({[d]:entry(d,v)},v?`Day ${d} set to ${inr(v)}`:`Day ${d} cleared`)};
+
+const readPlan=()=>({start:$('pStart').value,first:+$('pFirst').value,step:+$('pStep').value});
+function pInfo(){const p=readPlan();$('pInfo').textContent=p.start&&p.first>0?`Day 365 will be ${inr(amt(N,p))} on ${fmt(date(N,p),{day:'numeric',month:'long',year:'numeric'})}. Goal: ${inr(cum(N,p))}. Amounts already saved stay as they are.`:''}
+$('openPlan').onclick=()=>{$('pStart').value=plan.start;$('pFirst').value=plan.first;$('pStep').value=plan.step;pInfo();$('plan').showModal()};
+$('planF').oninput=pInfo;$('planX').onclick=()=>$('plan').close();
+$('planF').onsubmit=e=>{e.preventDefault();plan=readPlan();$('plan').close();month=null;build();save('plan')};
+$('rst').onclick=()=>{const c={};for(const d in rec)c[d]=null;$('plan').close();if(Object.keys(c).length)change(c,'All saved amounts cleared')};
+
+$('csv').onclick=async()=>{const q=[['Day','Date','Month','Amount to Save (₹)','Deposit Status','Saved Amount (₹)','Cumulative Target (₹)'],...D.map(d=>{const x=date(d);return[d,[x.getFullYear(),x.getMonth()+1,x.getDate()].map(v=>String(v).padStart(2,'0')).join('-'),x.toLocaleDateString('en',{month:'long'}),amt(d),done(d)?'SAVED':got(d)?'PARTIAL':'NOT YET',got(d),cum(d)]})];
+  try{await dl.save({filename:'savings-challenge.csv',data:'\ufeff'+q.map(r=>r.join(',')).join('\n')})}catch(e){}};
+
+async function connect(){
+  const use=window.claude?.use;db=use?await use('db').catch(()=>null):null;
+  if(!db){ready=true;say('Saving is unavailable in this view, so changes here will be lost when you close it. Allow browser storage for this page to keep them.');draw();return}
+  let a=0,b=0;const slow=setTimeout(()=>{if(!ready)say('Still loading your savings. Check your connection if this continues.')},10000);
+  const ok=()=>{if(a&&b&&!ready){ready=true;clearTimeout(slow);say('');draw()}};
+  const bad=()=>{clearTimeout(slow);say('Your savings could not be loaded. Reload the page to try again.');ready=false;draw()};
+  db.collection('blocks').onSnapshot(s=>{
+    for(const x of s.docs){const k=+x.id.slice(1);if(busy[k]||dirty[k])continue;for(const d of D)if(blk(d)===k)delete rec[d];
+      for(const[d,v]of Object.entries(x.data().days||{}))if(+d>=1&&+d<=N&&+v.a>0)rec[+d]={a:+v.a,due:+v.due||0}}
+    if(!s.metadata?.fromCache)a=1;draw();ok()},bad);
+  db.doc('settings/plan').onSnapshot(s=>{
+    if(s.exists&&!busy.plan&&!dirty.plan){const p=s.data(),q={start:/^\d{4}-\d\d-\d\d$/.test(p.start)?p.start:PLAN.start,first:+p.first||1,step:+p.step||0};
+      if(JSON.stringify(q)!==JSON.stringify(plan)){plan=q;month=null;build()}}
+    if(!s.metadata?.fromCache)b=1;ok()},bad)}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({month,dep:$('dep').open?[+$('dDay').value,$('dAmt').value]:null}));
+const boot=d=>{month=d?.month??null;build();fo.observe($('hero'));play();if(d?.dep)openDep(...d.dep);connect();
+  window.claude?.use?.('downloads').then(x=>{dl=x;$('csv').hidden=!x}).catch(()=>{})};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting;$('live').hidden=vis;play()});io.observe($('hero'));
+let seen=now();setInterval(()=>{if(now()!==seen){seen=now();draw()}},60000);
+}
+</script></body></html>
